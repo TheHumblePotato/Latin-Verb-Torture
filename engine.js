@@ -1,0 +1,158 @@
+/* Regular Latin forms. Paradigms follow Allen and Greenough's Latin Grammar,
+   Dickinson College Commentaries: https://dcc.dickinson.edu/grammar/latin/four-conjugations */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.LatinEngine = api;
+})(typeof globalThis === 'object' ? globalThis : this, function () {
+  'use strict';
+  // Explicit principal parts keep the perfect and supine stems from being guessed.
+  const verbs = [
+    ['amo','1','am','amāv','amāt','amō, amāre, amāvī, amātum','love'],
+    ['porto','1','port','portāv','portāt','portō, portāre, portāvī, portātum','carry'],
+    ['moneo','2','mon','monu','monit','moneō, monēre, monuī, monitum','warn'],
+    ['deleo','2','dēl','dēlēv','dēlēt','dēleō, dēlēre, dēlēvī, dēlētum','destroy'],
+    ['rego','3','reg','rēx','rēct','regō, regere, rēxī, rēctum','rule'],
+    ['mitto','3','mitt','mīs','miss','mittō, mittere, mīsī, missum','send'],
+    ['capio','3i','cap','cēp','capt','capiō, capere, cēpī, captum','take'],
+    ['rapio','3i','rap','rapu','rapt','rapiō, rapere, rapuī, raptum','seize'],
+    ['audio','4','aud','audīv','audīt','audiō, audīre, audīvī, audītum','hear'],
+    ['munio','4','mūn','mūnīv','mūnīt','mūniō, mūnīre, mūnīvī, mūnītum','fortify']
+  ].map(([id, conjugation, stem, perfectStem, supineStem, principalParts, meaning]) =>
+    ({id, conjugation, stem, perfectStem, supineStem, principalParts, meaning}));
+  const tenseLabels = [['present','Present'],['imperfect','Imperfect'],['future','Future'],['perfect','Perfect'],['pluperfect','Pluperfect'],['future_perfect','Future perfect']];
+  const forms = ['active','passive'].flatMap(voice => tenseLabels.map(([key,label]) => ({
+    id: `${key}_${voice}`, label: `${label} ${voice}`, group: `Indicative ${voice}`, kind: 'finite'
+  }))).concat([
+    {id:'present_active_participle',label:'Present active participle',group:'Participles',kind:'single',hint:'Nominative singular'},
+    {id:'perfect_passive_participle',label:'Perfect passive participle',group:'Participles',kind:'single',hint:'Nominative singular, any gender'},
+    {id:'present_active_infinitive',label:'Present active infinitive',group:'Infinitives',kind:'single'},
+    {id:'present_passive_infinitive',label:'Present passive infinitive',group:'Infinitives',kind:'single'}
+  ]);
+  for (const voice of ['active', 'passive']) {
+    for (const [tense, label] of tenseLabels.filter(([key]) => ['present','imperfect','perfect','pluperfect'].includes(key))) {
+      forms.push({id:`subjunctive_${tense}_${voice}`, label:`${label} ${voice}`, group:`Subjunctive ${voice}`, kind:'finite'});
+    }
+    forms.push({id:`imperative_present_${voice}`, label:`Present ${voice}`, group:'Imperative', kind:'imperative'});
+  }
+  const add = (stem, endings) => endings.map(x => [stem + x]);
+  function present(v, passive) {
+    const endings = {
+      '1': passive ? ['or','āris','ātur','āmur','āminī','antur'] : ['ō','ās','at','āmus','ātis','ant'],
+      '2': passive ? ['eor','ēris','ētur','ēmur','ēminī','entur'] : ['eō','ēs','et','ēmus','ētis','ent'],
+      '3': passive ? ['or','eris','itur','imur','iminī','untur'] : ['ō','is','it','imus','itis','unt'],
+      '3i': passive ? ['ior','eris','itur','imur','iminī','iuntur'] : ['iō','is','it','imus','itis','iunt'],
+      '4': passive ? ['ior','īris','ītur','īmur','īminī','iuntur'] : ['iō','īs','it','īmus','ītis','iunt']
+    };
+    const result = add(v.stem, endings[v.conjugation]);
+    if (passive) result[1].push(result[1][0].replace(/ris$/, 're'));
+    return result;
+  }
+  function imperfect(v, passive) {
+    const prefix = {'1':'ā','2':'ē','3':'ē','3i':'iē','4':'iē'}[v.conjugation];
+    const result = add(v.stem + prefix, passive ? ['bar','bāris','bātur','bāmur','bāminī','bantur'] : ['bam','bās','bat','bāmus','bātis','bant']);
+    if (passive) result[1].push(result[1][0].replace(/ris$/, 're'));
+    return result;
+  }
+  function future(v, passive) {
+    let result;
+    if (v.conjugation === '1' || v.conjugation === '2') {
+      const stem = v.stem + (v.conjugation === '1' ? 'ā' : 'ē');
+      result = add(stem, passive ? ['bor','beris','bitur','bimur','biminī','buntur'] : ['bō','bis','bit','bimus','bitis','bunt']);
+    } else {
+      const stem = v.stem + (v.conjugation === '3' ? '' : 'i');
+      result = add(stem, passive ? ['ar','ēris','ētur','ēmur','ēminī','entur'] : ['am','ēs','et','ēmus','ētis','ent']);
+    }
+    if (passive) result[1].push(result[1][0].replace(/ris$/, 're'));
+    return result;
+  }
+  function passivePerfect(v, tense) {
+    const auxiliaries = {
+      perfect:['sum','es','est','sumus','estis','sunt'],
+      pluperfect:['eram','erās','erat','erāmus','erātis','erant'],
+      future_perfect:['erō','eris','erit','erimus','eritis','erunt']
+    }[tense];
+    return auxiliaries.map((aux, i) => (i < 3 ? ['us','a','um'] : ['ī','ae','a']).flatMap(ending => {
+      const participle = v.supineStem + ending;
+      return [`${participle} ${aux}`, `${aux} ${participle}`];
+    }));
+  }
+  function subjunctive(v, tense, passive, infinitive) {
+    if (passive && (tense === 'perfect' || tense === 'pluperfect')) {
+      const auxiliaries = tense === 'perfect'
+        ? ['sim','sīs','sit','sīmus','sītis','sint']
+        : ['essem','essēs','esset','essēmus','essētis','essent'];
+      return auxiliaries.map((aux, i) => (i < 3 ? ['us','a','um'] : ['ī','ae','a']).flatMap(ending => {
+        const participle = v.supineStem + ending;
+        return [`${participle} ${aux}`, `${aux} ${participle}`];
+      }));
+    }
+    let result;
+    if (tense === 'present') {
+      const vowel = {'1':'','2':'e','3':'','3i':'i','4':'i'}[v.conjugation];
+      const endings = v.conjugation === '1'
+        ? (passive ? ['er','ēris','ētur','ēmur','ēminī','entur'] : ['em','ēs','et','ēmus','ētis','ent'])
+        : (passive ? ['ar','āris','ātur','āmur','āminī','antur'] : ['am','ās','at','āmus','ātis','ant']);
+      result = add(v.stem + vowel, endings);
+    } else if (tense === 'imperfect') {
+      const base = infinitive.slice(0,-1);
+      result = add(base, passive ? ['er','ēris','ētur','ēmur','ēminī','entur'] : ['em','ēs','et','ēmus','ētis','ent']);
+    } else {
+      result = add(v.perfectStem, tense === 'perfect'
+        ? ['erim','erīs','erit','erīmus','erītis','erint']
+        : ['issem','issēs','isset','issēmus','issētis','issent']);
+      // Grammars disagree on vowel quantity in these perfect-subjunctive endings.
+      if (tense === 'perfect') {
+        result[1].push(v.perfectStem + 'eris');
+        result[3].push(v.perfectStem + 'erimus');
+        result[4].push(v.perfectStem + 'eritis');
+      }
+    }
+    if (passive && (tense === 'present' || tense === 'imperfect')) result[1].push(result[1][0].replace(/ris$/, 're'));
+    return result;
+  }
+  function generate(verb, id) {
+    const v = typeof verb === 'string' ? verbs.find(x => x.id === verb) : verb;
+    if (!v || !forms.some(x => x.id === id)) throw new Error('Unknown verb or form');
+    const presentInfinitive = v.stem + ({'1':'āre','2':'ēre','3':'ere','3i':'ere','4':'īre'}[v.conjugation]);
+    if (id.startsWith('subjunctive_')) {
+      const passive = id.endsWith('_passive');
+      const tense = id.slice('subjunctive_'.length, -(passive ? '_passive'.length : '_active'.length));
+      return subjunctive(v, tense, passive, presentInfinitive);
+    }
+    if (id.startsWith('imperative_')) {
+      if (id.endsWith('_passive')) return [[presentInfinitive], present(v, true)[4]];
+      const singular = v.stem + ({'1':'ā','2':'ē','3':'e','3i':'e','4':'ī'}[v.conjugation]);
+      const plural = v.stem + ({'1':'āte','2':'ēte','3':'ite','3i':'ite','4':'īte'}[v.conjugation]);
+      return [[singular], [plural]];
+    }
+    if (id === 'present_active_infinitive') return [[presentInfinitive]];
+    if (id === 'present_passive_infinitive') return [[v.stem + ({'1':'ārī','2':'ērī','3':'ī','3i':'ī','4':'īrī'}[v.conjugation])]];
+    if (id === 'present_active_participle') return [[v.stem + ({'1':'āns','2':'ēns','3':'ēns','3i':'iēns','4':'iēns'}[v.conjugation])]];
+    if (id === 'perfect_passive_participle') return [['us','a','um'].map(x => v.supineStem + x)];
+    const passive = id.endsWith('_passive');
+    const tense = id.slice(0, -(passive ? '_passive'.length : '_active'.length));
+    if (tense === 'present') return present(v, passive);
+    if (tense === 'imperfect') return imperfect(v, passive);
+    if (tense === 'future') return future(v, passive);
+    if (passive) return passivePerfect(v, tense);
+    const endings = {
+      perfect:['ī','istī','it','imus','istis','ērunt'],
+      pluperfect:['eram','erās','erat','erāmus','erātis','erant'],
+      future_perfect:['erō','eris','erit','erimus','eritis','erint']
+    }[tense];
+    const result = add(v.perfectStem, endings);
+    if (tense === 'perfect') result[5].push(v.perfectStem + 'ēre');
+    return result;
+  }
+  function normalize(text, requireMacrons) {
+    let value = String(text).trim().toLocaleLowerCase().replace(/\s+/g, ' ').normalize('NFD');
+    if (!requireMacrons) value = value.replace(/\u0304/g, '');
+    return value.normalize('NFC');
+  }
+  function check(input, accepted, options = {}) {
+    const val = normalize(input, !!options.requireMacrons);
+    return val !== '' && accepted.some(answer => normalize(answer, !!options.requireMacrons) === val);
+  }
+  return {verbs, forms, generate, check};
+});

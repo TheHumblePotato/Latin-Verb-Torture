@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4ed">
+  <meta name="description" content="Practice regular Latin verb forms, one grid at a time.">
+  <title>Latin Verb Torture</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="engine.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Latin Verb Torture home"><span class="brand-mark" aria-hidden="true">L<span>V</span></span><span>LATIN VERB<br>TORTURE</span></a>
+    <span class="header-note">A LITTLE PRACTICE. A LOT OF LATIN.</span>
+  </header>
+
+  <main class="page-shell">
+    <section class="intro" aria-labelledby="page-title">
+      <div class="intro-copy"><p class="eyebrow"><span class="eyebrow-line"></span> THE CONJUGATION WORKOUT</p>
+        <h1 id="page-title">Know your<br><em>endings.</em></h1>
+        <p class="intro-description">Pick your forms, meet your verb, and put those principal parts to work.</p>
+      </div>
+      <div class="intro-art" aria-hidden="true"><span class="art-index">01 / PRACTICE</span><span class="art-word">amō</span><span class="art-definition">I love <i>·</i> I practice</span><span class="art-stamp">VERBA<br>VINCUNT</span></div>
+    </section>
+
+    <section id="setup" class="setup-section" aria-labelledby="setup-title">
+      <div class="section-heading"><div><p class="eyebrow">YOUR PRACTICE, YOUR RULES</p><h2 id="setup-title">Build your drill<span class="period">.</span></h2></div><p>Choose what you want to work on. You can change these settings anytime.</p></div>
+      <div class="setup-card">
+        <fieldset class="settings-group"><div class="group-header"><div><span class="step-number">01</span><legend>Conjugations</legend><p>Choose one or more.</p></div><div class="text-actions"><button type="button" id="select-all-conjugations">Select all</button><span>/</span><button type="button" id="clear-conjugations">Clear</button></div></div>
+          <div class="conjugation-options">
+            <label class="conjugation-choice"><input type="checkbox" name="conjugation" value="1" checked><span><b>1st</b><small>amō</small></span></label>
+            <label class="conjugation-choice"><input type="checkbox" name="conjugation" value="2" checked><span><b>2nd</b><small>moneō</small></span></label>
+            <label class="conjugation-choice"><input type="checkbox" name="conjugation" value="3" checked><span><b>3rd</b><small>regō</small></span></label>
+            <label class="conjugation-choice"><input type="checkbox" name="conjugation" value="3i" checked><span><b>3rd -iō</b><small>capiō</small></span></label>
+            <label class="conjugation-choice"><input type="checkbox" name="conjugation" value="4" checked><span><b>4th</b><small>audiō</small></span></label>
+          </div>
+        </fieldset>
+        <fieldset class="settings-group forms-group"><div class="group-header"><div><span class="step-number">02</span><legend>Verb forms</legend><p>Mix and match the forms you want to practice.</p></div><div class="text-actions"><button type="button" id="select-all-forms">Select all</button><span>/</span><button type="button" id="clear-forms">Clear</button></div></div>
+          <div class="form-columns">
+            <div class="form-column"><h3>Indicative <span>active</span></h3>
+              <label class="check-row"><input type="checkbox" name="form" value="present_active" checked><span>Present</span></label>
+              <label class="check-row"><input type="checkbox" name="form" value="imperfect_active" checked><span>Imperfect</span></label>
+              <label class="check-row"><input type="checkbox" name="form" value="future_active" checked><span>Future</span></label>
+              <label class="check-row"><input type="checkbox" name="form" value="perfect_active" checked><span>Perfect</span></label>
+              <label class="check-row"><input type="checkbox" name="form" value="pluperfect_active" checked><span>Pluperfect</span></label>
+              <label class="check-row"><input type="checkbox" name="form" value="future_perfect_active"><span>Future perfect</span></label>
+            </div>
+            <div class="form-column"><h3>Indicative <span>passive</span></h3>
+              <label class="check-row"><input type="checkbox" name="form" value="present_passive" checked><span>Present</span></label>
+              <label class="check-row"><input type="checkbox" name="form" value="imperfect_passive" checked><span>Imperfect</span></label>
+              <label class="check-row"><input type="checkbox" name="form" value="future_passive"><span>Future</span></label>
+              <label class="check-row"><input type="checkbox" name="form" value="perfect_passive" checked><span>Perfect</span></label>
+              <label class="check-row"><input type="checkbox" name="form" value="pluperfect_passive" checked><span>Pluperfect</span></label>
+              <label class="check-row"><input type="checkbox" name="form" value="future_perfect_passive"><span>Future perfect</span></label>
+            </div>
+            <div class="form-column"><h3>Subjunctive <span>active</span></h3>
+              <label class="check-row"><input type="checkbox" name="form" value="subjunctive_present_active"><span>Present</span></label>
+              <label class="check-row"><input type="checkbox" name="form" value="subjunctive_imperfect_active"><span>Imperfect</span></label>
+              <label class="check-row"><input type="checkbox" name="form" value="subjunctive_perfect_active"><span>Perfect</span></label>
+              <label class="check-row"><input type="checkbox" name="form" value="subjunctive_pluperfect_active"><span>Pluperfect</span></label>
+            </div>
+            <div class="form-column"><h3>Subjunctive <span>passive</span></h3>
+              <label class="check-row"><input type="checkbox" name="form" value="subjunctive_present_passive"><span>Present</span></label>
+              <label class="check-row"><input type="checkbox" name="form" value="subjunctive_imperfect_passive"><span>Imperfect</span></label>
+              <label class="check-row"><input type="checkbox" name="form" value="subjunctive_perfect_passive"><span>Perfect</span></label>
+              <label class="check-row"><input type="checkbox" name="form" value="subjunctive_pluperfect_passive"><span>Pluperfect</span></label>
+            </div>
+            <div class="form-column"><h3>Imperative <span>present</span></h3>
+              <label class="check-row"><input type="checkbox" name="form" value="imperative_present_active"><span>Active</span></label>
+              <label class="check-row"><input type="checkbox" name="form" value="imperative_present_passive"><span>Passive</span></label>
+            </div>
+            <div class="form-column"><h3>Other <span>forms</span></h3>
+              <label class="check-row"><input type="checkbox" name="form" value="present_active_participle" checked><span>Present active participle</span></label>
+              <label class="check-row"><input type="checkbox" name="form" value="perfect_passive_participle" checked><span>Perfect passive participle</span></label>
+              <label class="check-row"><input type="checkbox" name="form" value="present_active_infinitive" checked><span>Present active infinitive</span></label>
+              <label class="check-row"><input type="checkbox" name="form" value="present_passive_infinitive" checked><span>Present passive infinitive</span></label>
+            </div>
+          </div>
+        </fieldset>
+        <div class="setup-footer"><p id="setup-message" role="status">Ready when you are.</p><button type="button" class="button button-primary" id="start-drill">Start practicing <span aria-hidden="true">→</span></button></div>
+      </div>
+    </section>
+
+    <section id="quiz" class="quiz-section" hidden aria-labelledby="quiz-title">
+      <div class="section-heading quiz-heading"><div><p class="eyebrow">YOUR VERB IS</p><h2 id="quiz-title">Time to conjugate<span class="period">.</span></h2><p id="verb-details" class="verb-details"></p></div><button type="button" class="button button-outline" id="new-verb">New verb <span aria-hidden="true">↻</span></button></div>
+      <div class="quiz-info"><div><span class="info-icon" aria-hidden="true">i</span><p>Fill in the forms below. Singular is on the left; plural is on the right. Macron length counts.</p></div><button type="button" id="edit-settings" class="text-button">Edit settings ↑</button></div>
+      <div class="macron-bar" aria-label="Macron keyboard"><span>MACRON KEYBOARD</span><div id="macron-buttons"><button type="button" data-macron="ā">ā</button><button type="button" data-macron="ē">ē</button><button type="button" data-macron="ī">ī</button><button type="button" data-macron="ō">ō</button><button type="button" data-macron="ū">ū</button></div><small>Click a vowel to add it to your answer.</small></div>
+      <div id="quiz-grids" class="quiz-grids"></div>
+      <div class="quiz-footer"><div id="quiz-result" role="status" aria-live="polite"></div><div class="quiz-actions"><button type="button" class="button button-outline" id="clear-answers">Clear answers</button><button type="button" class="button button-primary" id="check-answers">Check answers <span aria-hidden="true">→</span></button></div></div>
+    </section>
+  </main>
+  <footer class="site-footer"><span>LATIN VERB TORTURE</span><span>Practice makes <i>perfectum.</i></span></footer>
+</body>
+</html>
+
+
