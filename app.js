@@ -15,6 +15,20 @@
     if (text != null) el.textContent = text;
     return el;
   }
+  const defaultForms = new Set(['present_active','imperfect_active','future_active','perfect_active','pluperfect_active','present_passive','imperfect_passive','perfect_passive','pluperfect_passive','present_active_participle','perfect_passive_participle','present_active_infinitive','present_passive_infinitive']);
+  const groups = ['Indicative active','Indicative passive','Subjunctive active','Subjunctive passive','Imperative','Participles','Infinitives','Gerunds and supines','Periphrastic indicative','Periphrastic subjunctive'];
+  const prettyLabel = form => form.label.replace(/ participle$/i, '').replace(/ infinitive$/i, '');
+  for (const group of groups) {
+    const section = make('section', 'form-group');
+    section.append(make('h3', '', group));
+    engine.forms.filter(form => form.group === group).forEach(form => {
+      const label = document.createElement('label');
+      const input = document.createElement('input'); input.type = 'checkbox'; input.name = 'form'; input.value = form.id; input.checked = defaultForms.has(form.id);
+      label.append(input, document.createTextNode(prettyLabel(form)));
+      section.append(label);
+    });
+    $('form-options').append(section);
+  }
   function clearFeedback() {
     $('quiz-result').textContent = '';
     answers.forEach(({input, feedback}) => {
@@ -29,18 +43,20 @@
     container.replaceChildren();
     answers = [];
     activeInput = null;
+    const groupContainers = new Map();
     selected('form').forEach(id => {
       const form = engine.forms.find(item => item.id === id);
       if (!form) return;
       const generated = engine.generate(currentVerb, id);
       const card = make('section', 'quiz-card');
       const heading = make('div', 'card-heading');
-      heading.append(make('p', 'card-category', form.group), make('h3', '', form.label));
+      heading.append(make('h4', '', prettyLabel(form)));
       if (form.hint) heading.append(make('p', 'card-hint', form.hint));
       card.append(heading);
       const grid = make('div', form.kind === 'single' ? 'answer-grid single-grid' : 'answer-grid');
       const slotOrder = form.kind === 'finite' ? [0,3,1,4,2,5] : generated.map((_, i) => i);
-      const labels = form.kind === 'finite' ? ['1st singular','2nd singular','3rd singular','1st plural','2nd plural','3rd plural'] : form.kind === 'imperative' ? ['2nd singular','2nd plural'] : ['Your answer'];
+      const labelSets = {finite:['1st singular','2nd singular','3rd singular','1st plural','2nd plural','3rd plural'], imperative:['2nd singular','2nd plural'], future_active:['2nd singular','3rd singular','2nd plural','3rd plural'], future_passive:['2nd singular','3rd singular','3rd plural'], gerund:['Genitive','Dative','Accusative','Ablative'], supine:['Accusative','Ablative']};
+      const labels = labelSets[form.kind] || ['Your answer'];
       slotOrder.forEach(index => {
         const field = make('label', 'answer-field');
         field.append(make('span', 'answer-label', labels[index]));
@@ -49,13 +65,26 @@
         input.setAttribute('aria-label', `${form.label}, ${labels[index]}`);
         const feedback = make('span', 'answer-feedback');
         input.addEventListener('focus', () => { activeInput = input; });
+        input.addEventListener('keydown', event => {
+          if (event.key !== '=' || event.ctrlKey || event.metaKey || event.altKey || event.isComposing || input.selectionStart !== input.selectionEnd) return;
+          const pos = input.selectionStart, previous = input.value.slice(pos - 1, pos);
+          const macrons = {a:'ā',e:'ē',i:'ī',o:'ō',u:'ū',A:'Ā',E:'Ē',I:'Ī',O:'Ō',U:'Ū'};
+          if (!macrons[previous]) return;
+          event.preventDefault(); input.setRangeText(macrons[previous], pos - 1, pos, 'end');
+          input.dispatchEvent(new Event('input', {bubbles:true}));
+        });
         input.addEventListener('input', () => { if (checked) clearFeedback(); });
         field.append(input, feedback);
         grid.append(field);
         answers.push({input, feedback, accepted: generated[index]});
       });
       card.append(grid);
-      container.append(card);
+      if (!groupContainers.has(form.group)) {
+        const group = make('section', 'practice-group');
+        group.append(make('h3', '', form.group));
+        const cards = make('div', 'practice-cards'); group.append(cards); container.append(group); groupContainers.set(form.group, cards);
+      }
+      groupContainers.get(form.group).append(card);
     });
     $('verb-details').textContent = `${currentVerb.principalParts} · ${currentVerb.meaning} · ${currentVerb.conjugation === '3i' ? '3rd -iō' : currentVerb.conjugation + (currentVerb.conjugation === '1' ? 'st' : currentVerb.conjugation === '2' ? 'nd' : currentVerb.conjugation === '3' ? 'rd' : 'th')} conjugation`;
     $('quiz-result').textContent = '';

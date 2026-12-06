@@ -27,7 +27,13 @@ assert(!e.check('amas', e.generate('amo','present_active')[1], {requireMacrons:t
 assert(e.check('ama\u0304s', e.generate('amo','present_active')[1], {requireMacrons:true}));
 for (const verb of e.verbs) for (const form of e.forms) {
   const slots = e.generate(verb, form.id);
-  assert.equal(slots.length, form.kind === 'finite' ? 6 : form.kind === 'imperative' ? 2 : 1);
+  assert.equal(slots.length, ({finite:6, imperative:2, future_active:4, future_passive:3, gerund:4, supine:2, single:1}[form.kind]));
   assert(slots.every(a => a.length && a.every(x => typeof x === 'string' && x.length)));
 }
+assert.deepEqual(e.generate('amo','future_passive_participle')[0], ['amandus','amanda','amandum']);
+assert.deepEqual(e.generate('capio','gerund').map(a=>a[0]), ['capiendī','capiendō','capiendum','capiendō']);
+assert.deepEqual(e.generate('rego','imperative_future_active').map(a=>a[0]), ['regitō','regitō','regitōte','reguntō']);
+assert.deepEqual(e.generate('audio','imperative_future_passive').map(a=>a[0]), ['audītor','audītor','audiuntor']);
+assert(e.check('amātam esse', e.generate('amo','perfect_passive_infinitive')[0], {requireMacrons:true}));
+assert(e.check('amātūrī erant', e.generate('amo','periphrastic_indicative_imperfect_active')[5], {requireMacrons:true}));
 console.log('Latin engine tests passed');
