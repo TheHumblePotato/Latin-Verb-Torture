@@ -22,6 +22,11 @@
           <label><input name="conjugation" type="checkbox" value="3i" checked> 3rd -iō <span>capiō</span></label>
           <label><input name="conjugation" type="checkbox" value="4" checked> 4th <span>audiō</span></label>
         </div>
+        <fieldset class="gender-choice">
+          <legend>Gender</legend>
+          <p>Choose one gender for forms that agree with a subject or noun.</p>
+          <div><label><input type="radio" name="gender" value="m"> Masculine</label><label><input type="radio" name="gender" value="f"> Feminine</label><label><input type="radio" name="gender" value="n"> Neuter</label></div>
+        </fieldset>
         <div class="setting-heading forms-heading"><div><h2>Forms</h2><p>Choose as many as you like.</p></div><div class="actions"><button id="select-all-forms" type="button">Select all</button><button id="clear-forms" type="button">Clear</button></div></div>
         <div id="form-options" class="form-options"></div>
         <div class="settings-footer"><span id="setup-message" role="status"></span><button id="start-drill" class="primary" type="button">Start practice</button></div>
@@ -29,7 +34,7 @@
     </section>
     <section id="quiz" hidden aria-labelledby="quiz-title">
       <div class="quiz-heading"><div><h2 id="quiz-title">Practice</h2><p id="verb-details"></p></div><div class="quiz-heading-actions"><button id="edit-settings" type="button">Edit choices</button><button id="new-verb" type="button">New verb</button></div></div>
-      <div class="help"><p>Macrons are required. Type <kbd>=</kbd> after a vowel (for example, <strong>a=</strong> → <strong>ā</strong>), or use the buttons.</p><div id="macron-buttons" aria-label="Macron keyboard"><button type="button" data-macron="ā">ā</button><button type="button" data-macron="ē">ē</button><button type="button" data-macron="ī">ī</button><button type="button" data-macron="ō">ō</button><button type="button" data-macron="ū">ū</button></div></div>
+      <div class="help"><p>Press Enter for the next blank. Macrons are required. Type <kbd>=</kbd> after a vowel (for example, <strong>a=</strong> → <strong>ā</strong>), or use the buttons.</p><div id="macron-buttons" aria-label="Macron keyboard"><button type="button" data-macron="ā">ā</button><button type="button" data-macron="ē">ē</button><button type="button" data-macron="ī">ī</button><button type="button" data-macron="ō">ō</button><button type="button" data-macron="ū">ū</button></div></div>
       <div id="quiz-grids"></div>
       <div class="quiz-footer"><div id="quiz-result" role="status" aria-live="polite"></div><div><button id="clear-answers" type="button">Clear answers</button><button id="check-answers" class="primary" type="button">Check answers</button></div></div>
     </section>

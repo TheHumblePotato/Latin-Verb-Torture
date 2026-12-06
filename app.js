@@ -5,6 +5,7 @@
   const selected = name => Array.from(document.querySelectorAll(`input[name="${name}"]:checked`), el => el.value);
   const setChecks = (name, checked) => document.querySelectorAll(`input[name="${name}"]`).forEach(el => { el.checked = checked; });
   let currentVerb = null;
+  let currentGender = null;
   let activeInput = null;
   let answers = [];
   let checked = false;
@@ -47,7 +48,7 @@
     selected('form').forEach(id => {
       const form = engine.forms.find(item => item.id === id);
       if (!form) return;
-      const generated = engine.generate(currentVerb, id);
+      const generated = engine.generate(currentVerb, id, currentGender);
       const card = make('section', 'quiz-card');
       const heading = make('div', 'card-heading');
       heading.append(make('h4', '', prettyLabel(form)));
@@ -55,7 +56,7 @@
       card.append(heading);
       const grid = make('div', form.kind === 'single' ? 'answer-grid single-grid' : 'answer-grid');
       const slotOrder = form.kind === 'finite' ? [0,3,1,4,2,5] : generated.map((_, i) => i);
-      const labelSets = {finite:['1st singular','2nd singular','3rd singular','1st plural','2nd plural','3rd plural'], imperative:['2nd singular','2nd plural'], future_active:['2nd singular','3rd singular','2nd plural','3rd plural'], future_passive:['2nd singular','3rd singular','3rd plural'], gerund:['Genitive','Dative','Accusative','Ablative'], supine:['Accusative','Ablative']};
+      const labelSets = {participle:['Nominative singular','Nominative plural'], finite:['1st singular','2nd singular','3rd singular','1st plural','2nd plural','3rd plural'], imperative:['2nd singular','2nd plural'], future_active:['2nd singular','3rd singular','2nd plural','3rd plural'], future_passive:['2nd singular','3rd singular','3rd plural'], gerund:['Genitive','Dative','Accusative','Ablative'], supine:['Accusative','Ablative']};
       const labels = labelSets[form.kind] || ['Your answer'];
       slotOrder.forEach(index => {
         const field = make('label', 'answer-field');
@@ -66,6 +67,13 @@
         const feedback = make('span', 'answer-feedback');
         input.addEventListener('focus', () => { activeInput = input; });
         input.addEventListener('keydown', event => {
+          if (event.key === 'Enter' && !event.isComposing && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
+            event.preventDefault();
+            const inputs = Array.from($('quiz-grids').querySelectorAll('input'));
+            const next = inputs[inputs.indexOf(input) + 1];
+            if (next) next.focus();
+            return;
+          }
           if (event.key !== '=' || event.ctrlKey || event.metaKey || event.altKey || event.isComposing || input.selectionStart !== input.selectionEnd) return;
           const pos = input.selectionStart, previous = input.value.slice(pos - 1, pos);
           const macrons = {a:'ā',e:'ē',i:'ī',o:'ō',u:'ū',A:'Ā',E:'Ē',I:'Ī',O:'Ō',U:'Ū'};
@@ -86,21 +94,23 @@
       }
       groupContainers.get(form.group).append(card);
     });
-    $('verb-details').textContent = `${currentVerb.principalParts} · ${currentVerb.meaning} · ${currentVerb.conjugation === '3i' ? '3rd -iō' : currentVerb.conjugation + (currentVerb.conjugation === '1' ? 'st' : currentVerb.conjugation === '2' ? 'nd' : currentVerb.conjugation === '3' ? 'rd' : 'th')} conjugation`;
+    $('verb-details').textContent = `${currentVerb.principalParts} · ${currentVerb.meaning} · ${{m:'masculine',f:'feminine',n:'neuter'}[currentGender]} · ${currentVerb.conjugation === '3i' ? '3rd -iō' : currentVerb.conjugation + (currentVerb.conjugation === '1' ? 'st' : currentVerb.conjugation === '2' ? 'nd' : currentVerb.conjugation === '3' ? 'rd' : 'th')} conjugation`;
     $('quiz-result').textContent = '';
     checked = false;
   }
   function start() {
     const conjugations = selected('conjugation');
     const forms = selected('form');
-    if (!conjugations.length || !forms.length) {
-      $('setup-message').textContent = 'Choose at least one conjugation and one verb form.';
+    const gender = selected('gender')[0];
+    if (!conjugations.length || !forms.length || !gender) {
+      $('setup-message').textContent = 'Choose at least one conjugation and verb form, and select a gender.';
       return;
     }
     const candidates = engine.verbs.filter(v => conjugations.includes(v.conjugation));
     const nonrepeat = candidates.filter(v => !currentVerb || v.id !== currentVerb.id);
     const pool = nonrepeat.length ? nonrepeat : candidates;
     currentVerb = pool[Math.floor(Math.random() * pool.length)];
+    currentGender = gender;
     render();
     $('quiz').hidden = false;
     $('setup-message').textContent = 'Ready when you are.';

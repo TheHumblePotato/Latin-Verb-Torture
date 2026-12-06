@@ -62,3 +62,10 @@ kbd { font: inherit; background: white; border: 1px solid #c8d3cc; border-radius
 footer { border-top: 1px solid #d9dddc; padding-top: 18px; padding-bottom: 30px; }
 @media (max-width: 700px) { .form-options { grid-template-columns: repeat(2,minmax(0,1fr)); } .practice-cards { grid-template-columns: 1fr; } .quiz-heading, .quiz-footer { flex-direction: column; align-items: stretch; } .quiz-heading-actions { margin-top: 8px; } }
 @media (max-width: 400px) { .wrap { padding-left: 16px; padding-right: 16px; } .settings { padding: 16px; } .form-options { grid-template-columns: 1fr; } .header-inner span { display: none; } }
+
+.gender-choice { border: 0; border-top: 1px solid #e4e8e6; padding: 20px 0 0; margin: 24px 0 0; }
+.gender-choice legend { font-size: 1.15rem; font-weight: 700; padding: 0 8px 0 0; }
+.gender-choice p { margin: 4px 0 10px; font-size: .9rem; color: #606b69; }
+.gender-choice div { display: flex; flex-wrap: wrap; gap: 16px; }
+.gender-choice label { display: flex; align-items: center; gap: 6px; }
+input[type=radio] { accent-color: #24574b; width: 16px; height: 16px; }

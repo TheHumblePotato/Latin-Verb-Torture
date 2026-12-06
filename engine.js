@@ -24,8 +24,8 @@
   const forms = ['active','passive'].flatMap(voice => tenseLabels.map(([key,label]) => ({
     id: `${key}_${voice}`, label: `${label} ${voice}`, group: `Indicative ${voice}`, kind: 'finite'
   }))).concat([
-    {id:'present_active_participle',label:'Present active participle',group:'Participles',kind:'single',hint:'Nominative singular'},
-    {id:'perfect_passive_participle',label:'Perfect passive participle',group:'Participles',kind:'single',hint:'Nominative singular, any gender'},
+    {id:'present_active_participle',label:'Present active participle',group:'Participles',kind:'participle',hint:'Nominative singular and plural'},
+    {id:'perfect_passive_participle',label:'Perfect passive participle',group:'Participles',kind:'participle',hint:'Nominative singular and plural'},
     {id:'present_active_infinitive',label:'Present active infinitive',group:'Infinitives',kind:'single'},
     {id:'present_passive_infinitive',label:'Present passive infinitive',group:'Infinitives',kind:'single'}
   ]);
@@ -36,24 +36,24 @@
     forms.push({id:`imperative_present_${voice}`, label:`Present ${voice}`, group:'Imperative', kind:'imperative'});
   }
   forms.push(
-    {id:'future_active_participle',label:'Future active',group:'Participles',kind:'single',hint:'Nominative singular, any gender'},
-    {id:'future_passive_participle',label:'Future passive (gerundive)',group:'Participles',kind:'single',hint:'Nominative singular, any gender'},
+    {id:'future_active_participle',label:'Future active',group:'Participles',kind:'participle',hint:'Nominative singular and plural'},
+    {id:'future_passive_participle',label:'Future passive (gerundive)',group:'Participles',kind:'participle',hint:'Nominative singular and plural'},
     {id:'perfect_active_infinitive',label:'Perfect active',group:'Infinitives',kind:'single'},
-    {id:'perfect_passive_infinitive',label:'Perfect passive',group:'Infinitives',kind:'single',hint:'Accusative, any gender or number'},
-    {id:'future_active_infinitive',label:'Future active',group:'Infinitives',kind:'single',hint:'Accusative, any gender or number'},
+    {id:'perfect_passive_infinitive',label:'Perfect passive',group:'Infinitives',kind:'single',hint:'Accusative, singular or plural'},
+    {id:'future_active_infinitive',label:'Future active',group:'Infinitives',kind:'single',hint:'Accusative, singular or plural'},
     {id:'future_passive_infinitive',label:'Future passive',group:'Infinitives',kind:'single'},
     {id:'imperative_future_active',label:'Future active',group:'Imperative',kind:'future_active'},
     {id:'imperative_future_passive',label:'Future passive',group:'Imperative',kind:'future_passive'},
-    {id:'periphrastic_present_active_infinitive',label:'Periphrastic present active',group:'Infinitives',kind:'single',hint:'Accusative, any gender or number'},
-    {id:'periphrastic_perfect_active_infinitive',label:'Periphrastic perfect active',group:'Infinitives',kind:'single',hint:'Accusative, any gender or number'},
-    {id:'periphrastic_present_passive_infinitive',label:'Periphrastic present passive',group:'Infinitives',kind:'single',hint:'Accusative, any gender or number'},
-    {id:'periphrastic_perfect_passive_infinitive',label:'Periphrastic perfect passive',group:'Infinitives',kind:'single',hint:'Accusative, any gender or number'},
+    {id:'periphrastic_present_active_infinitive',label:'Periphrastic present active',group:'Infinitives',kind:'single',hint:'Accusative, singular or plural'},
+    {id:'periphrastic_perfect_active_infinitive',label:'Periphrastic perfect active',group:'Infinitives',kind:'single',hint:'Accusative, singular or plural'},
+    {id:'periphrastic_present_passive_infinitive',label:'Periphrastic present passive',group:'Infinitives',kind:'single',hint:'Accusative, singular or plural'},
+    {id:'periphrastic_perfect_passive_infinitive',label:'Periphrastic perfect passive',group:'Infinitives',kind:'single',hint:'Accusative, singular or plural'},
     {id:'gerund',label:'Gerund',group:'Gerunds and supines',kind:'gerund'},
     {id:'supine',label:'Supine',group:'Gerunds and supines',kind:'supine'}
   );
   for (const voice of ['active','passive']) {
-    for (const [tense,label] of tenseLabels) forms.push({id:'periphrastic_indicative_' + tense + '_' + voice,label:label + ' ' + voice,group:'Periphrastic indicative',kind:'finite',hint:'Any matching gender'});
-    for (const [tense,label] of tenseLabels.filter(([key]) => ['present','imperfect','perfect','pluperfect'].includes(key))) forms.push({id:'periphrastic_subjunctive_' + tense + '_' + voice,label:label + ' ' + voice,group:'Periphrastic subjunctive',kind:'finite',hint:'Any matching gender'});
+    for (const [tense,label] of tenseLabels) forms.push({id:'periphrastic_indicative_' + tense + '_' + voice,label:label + ' ' + voice,group:'Periphrastic indicative',kind:'finite',hint:'Use your selected gender'});
+    for (const [tense,label] of tenseLabels.filter(([key]) => ['present','imperfect','perfect','pluperfect'].includes(key))) forms.push({id:'periphrastic_subjunctive_' + tense + '_' + voice,label:label + ' ' + voice,group:'Periphrastic subjunctive',kind:'finite',hint:'Use your selected gender'});
   }
   const gerundStem = v => v.stem + ({'1':'a','2':'e','3':'e','3i':'ie','4':'ie'}[v.conjugation]) + 'nd';
   const add = (stem, endings) => endings.map(x => [stem + x]);
@@ -87,23 +87,25 @@
     if (passive) result[1].push(result[1][0].replace(/ris$/, 're'));
     return result;
   }
-  function passivePerfect(v, tense) {
+  const genderEndings = (gender, plural) => gender ? [{m:plural ? 'ī' : 'us', f:plural ? 'ae' : 'a', n:plural ? 'a' : 'um'}[gender]] : (plural ? ['ī','ae','a'] : ['us','a','um']);
+  const accusativeEndings = gender => gender ? {m:['um','ōs'], f:['am','ās'], n:['um','a']}[gender] : ['um','am','ōs','ās','a'];
+  function passivePerfect(v, tense, gender) {
     const auxiliaries = {
       perfect:['sum','es','est','sumus','estis','sunt'],
       pluperfect:['eram','erās','erat','erāmus','erātis','erant'],
       future_perfect:['erō','eris','erit','erimus','eritis','erunt']
     }[tense];
-    return auxiliaries.map((aux, i) => (i < 3 ? ['us','a','um'] : ['ī','ae','a']).flatMap(ending => {
+    return auxiliaries.map((aux, i) => genderEndings(gender, i >= 3).flatMap(ending => {
       const participle = v.supineStem + ending;
       return [`${participle} ${aux}`, `${aux} ${participle}`];
     }));
   }
-  function subjunctive(v, tense, passive, infinitive) {
+  function subjunctive(v, tense, passive, infinitive, gender) {
     if (passive && (tense === 'perfect' || tense === 'pluperfect')) {
       const auxiliaries = tense === 'perfect'
         ? ['sim','sīs','sit','sīmus','sītis','sint']
         : ['essem','essēs','esset','essēmus','essētis','essent'];
-      return auxiliaries.map((aux, i) => (i < 3 ? ['us','a','um'] : ['ī','ae','a']).flatMap(ending => {
+      return auxiliaries.map((aux, i) => genderEndings(gender, i >= 3).flatMap(ending => {
         const participle = v.supineStem + ending;
         return [`${participle} ${aux}`, `${aux} ${participle}`];
       }));
@@ -132,7 +134,8 @@
     if (passive && (tense === 'present' || tense === 'imperfect')) result[1].push(result[1][0].replace(/ris$/, 're'));
     return result;
   }
-  function generate(verb, id) {
+  function generate(verb, id, gender) {
+    if (gender && !['m','f','n'].includes(gender)) throw new Error('Unknown gender');
     const v = typeof verb === 'string' ? verbs.find(x => x.id === verb) : verb;
     if (!v || !forms.some(x => x.id === id)) throw new Error('Unknown verb or form');
     const presentInfinitive = v.stem + ({'1':'āre','2':'ēre','3':'ere','3i':'ere','4':'īre'}[v.conjugation]);
@@ -140,7 +143,7 @@
     if (id.startsWith('periphrastic_') && id.endsWith('_infinitive')) {
       const base = id.includes('_active_') ? v.supineStem + 'ūr' : gerund;
       const auxiliary = id.includes('_perfect_') ? 'fuisse' : 'esse';
-      return [['um','am','ōs','ās','a'].map(x => base + x + ' ' + auxiliary)];
+      return [accusativeEndings(gender).map(x => base + x + ' ' + auxiliary)];
     }
     if (id.startsWith('periphrastic_')) {
       const parts = id.split('_'), voice = parts.pop(), mood = parts[1], tense = parts.slice(2).join('_');
@@ -153,13 +156,13 @@
     }
     if (id === 'gerund') return add(gerund,['ī','ō','um','ō']);
     if (id === 'supine') return add(v.supineStem,['um','ū']);
-    if (id === 'future_active_participle') return [['us','a','um'].map(x => v.supineStem + 'ūr' + x)];
-    if (id === 'future_passive_participle') return [['us','a','um'].map(x => gerund + x)];
+    if (id === 'future_active_participle') return [genderEndings(gender, false).map(x => v.supineStem + 'ūr' + x), genderEndings(gender, true).map(x => v.supineStem + 'ūr' + x)];
+    if (id === 'future_passive_participle') return [genderEndings(gender, false).map(x => gerund + x), genderEndings(gender, true).map(x => gerund + x)];
     if (id === 'perfect_active_infinitive') return [[v.perfectStem + 'isse']];
-    if (id === 'future_passive_infinitive') return [[v.supineStem + 'um īrī', ...['um','am','ōs','ās','a'].map(x => v.supineStem + x + ' fore')]];
+    if (id === 'future_passive_infinitive') return [[v.supineStem + 'um īrī', ...accusativeEndings(gender).map(x => v.supineStem + x + ' fore')]];
     if (id === 'perfect_passive_infinitive' || id === 'future_active_infinitive') {
       const base = v.supineStem + (id === 'future_active_infinitive' ? 'ūr' : '');
-      return [['um','am','ōs','ās','a'].map(x => base + x + ' esse')];
+      return [accusativeEndings(gender).map(x => base + x + ' esse')];
     }
     if (id === 'imperative_future_active' || id === 'imperative_future_passive') {
       const base = v.stem + ({'1':'ā','2':'ē','3':'i','3i':'i','4':'ī'}[v.conjugation]);
@@ -170,7 +173,7 @@
     if (id.startsWith('subjunctive_')) {
       const passive = id.endsWith('_passive');
       const tense = id.slice('subjunctive_'.length, -(passive ? '_passive'.length : '_active'.length));
-      return subjunctive(v, tense, passive, presentInfinitive);
+      return subjunctive(v, tense, passive, presentInfinitive, gender);
     }
     if (id.startsWith('imperative_')) {
       if (id.endsWith('_passive')) return [[presentInfinitive], present(v, true)[4]];
@@ -180,14 +183,18 @@
     }
     if (id === 'present_active_infinitive') return [[presentInfinitive]];
     if (id === 'present_passive_infinitive') return [[v.stem + ({'1':'ārī','2':'ērī','3':'ī','3i':'ī','4':'īrī'}[v.conjugation])]];
-    if (id === 'present_active_participle') return [[v.stem + ({'1':'āns','2':'ēns','3':'ēns','3i':'iēns','4':'iēns'}[v.conjugation])]];
-    if (id === 'perfect_passive_participle') return [['us','a','um'].map(x => v.supineStem + x)];
+    if (id === 'present_active_participle') {
+      const singular = v.stem + ({'1':'āns','2':'ēns','3':'ēns','3i':'iēns','4':'iēns'}[v.conjugation]);
+      const pluralStem = v.stem + ({'1':'a','2':'e','3':'e','3i':'ie','4':'ie'}[v.conjugation]) + 'nt';
+      return [[singular], (gender === 'n' ? ['ia'] : gender ? ['ēs'] : ['ēs','ia']).map(x => pluralStem + x)];
+    }
+    if (id === 'perfect_passive_participle') return [genderEndings(gender, false).map(x => v.supineStem + x), genderEndings(gender, true).map(x => v.supineStem + x)];
     const passive = id.endsWith('_passive');
     const tense = id.slice(0, -(passive ? '_passive'.length : '_active'.length));
     if (tense === 'present') return present(v, passive);
     if (tense === 'imperfect') return imperfect(v, passive);
     if (tense === 'future') return future(v, passive);
-    if (passive) return passivePerfect(v, tense);
+    if (passive) return passivePerfect(v, tense, gender);
     const endings = {
       perfect:['ī','istī','it','imus','istis','ērunt'],
       pluperfect:['eram','erās','erat','erāmus','erātis','erant'],
