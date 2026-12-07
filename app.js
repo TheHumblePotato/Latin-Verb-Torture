@@ -8,6 +8,13 @@
   let currentGender = null;
   let activeInput = null;
   let answers = [];
+  let navigation = [];
+  const seenKey = 'latin-verb-torture-seen';
+  let seen = new Set();
+  try {
+    const saved = JSON.parse(localStorage.getItem(seenKey) || '[]');
+    if (Array.isArray(saved)) seen = new Set(saved.filter(id => typeof id === 'string'));
+  } catch (_) { /* Practice still works if storage is unavailable. */ }
   let checked = false;
 
   function make(tag, className, text) {
@@ -43,6 +50,7 @@
     const container = $('quiz-grids');
     container.replaceChildren();
     answers = [];
+    navigation = [];
     activeInput = null;
     const groupContainers = new Map();
     selected('form').forEach(id => {
@@ -58,6 +66,7 @@
       const slotOrder = form.kind === 'finite' ? [0,3,1,4,2,5] : generated.map((_, i) => i);
       const labelSets = {participle:['Nominative singular','Nominative plural'], finite:['1st singular','2nd singular','3rd singular','1st plural','2nd plural','3rd plural'], imperative:['2nd singular','2nd plural'], future_active:['2nd singular','3rd singular','2nd plural','3rd plural'], future_passive:['2nd singular','3rd singular','3rd plural'], gerund:['Genitive','Dative','Accusative','Ablative'], supine:['Accusative','Ablative']};
       const labels = labelSets[form.kind] || ['Your answer'];
+      const cardInputs = [];
       slotOrder.forEach(index => {
         const field = make('label', 'answer-field');
         field.append(make('span', 'answer-label', labels[index]));
@@ -69,8 +78,7 @@
         input.addEventListener('keydown', event => {
           if (event.key === 'Enter' && !event.isComposing && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
             event.preventDefault();
-            const inputs = Array.from($('quiz-grids').querySelectorAll('input'));
-            const next = inputs[inputs.indexOf(input) + 1];
+            const next = navigation[navigation.indexOf(input) + 1];
             if (next) next.focus();
             return;
           }
@@ -85,7 +93,9 @@
         field.append(input, feedback);
         grid.append(field);
         answers.push({input, feedback, accepted: generated[index]});
+        cardInputs[index] = input;
       });
+      navigation.push(...cardInputs);
       card.append(grid);
       if (!groupContainers.has(form.group)) {
         const group = make('section', 'practice-group');
@@ -107,9 +117,14 @@
       return;
     }
     const candidates = engine.verbs.filter(v => conjugations.includes(v.conjugation));
-    const nonrepeat = candidates.filter(v => !currentVerb || v.id !== currentVerb.id);
-    const pool = nonrepeat.length ? nonrepeat : candidates;
+    let pool = candidates.filter(v => !seen.has(v.id));
+    if (!pool.length) {
+      candidates.forEach(v => seen.delete(v.id));
+      pool = candidates.length > 1 ? candidates.filter(v => !currentVerb || v.id !== currentVerb.id) : candidates;
+    }
     currentVerb = pool[Math.floor(Math.random() * pool.length)];
+    seen.add(currentVerb.id);
+    try { localStorage.setItem(seenKey, JSON.stringify([...seen])); } catch (_) { /* Continue without persistence. */ }
     currentGender = gender;
     render();
     $('quiz').hidden = false;
